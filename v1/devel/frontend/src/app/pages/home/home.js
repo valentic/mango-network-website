@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import mapImage from './mango-sites-crop.png'
+import mapImage from './mango-sites-v2.png'
 import fusionImage from './fusion-invert.jpg'
 import dataImage from './datalist.png'
 import { useDisclosure } from '@mantine/hooks'

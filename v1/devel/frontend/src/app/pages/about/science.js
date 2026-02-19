@@ -1,6 +1,6 @@
 import React from 'react'
 import image from './icon_emissions.png'
-import sites from './mango-sites.png'
+import sites from './mango-sites-v2.png'
 
 import { 
     Container, 
