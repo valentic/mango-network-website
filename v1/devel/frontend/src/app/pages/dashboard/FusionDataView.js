@@ -36,8 +36,6 @@ const MakeURL = (prefix, product, utcdate) => {
 }
 
 const MakeDataURL = (product, utcdate) => MakeURL('data', product, utcdate)
-const MakeDownloadURL = (product, utcdate) => MakeURL('download', product, utcdate)
-
 
 const FusionDataView = () => {
 
@@ -107,7 +105,7 @@ const FusionDataView = () => {
         {
             label: 'Movie',
             data: data[product],
-            url: MakeDownloadURL(product, utcdate),
+            url: MakeDataURL(product, utcdate),
             exts: ['mp4', 'webm']
         }
     ]

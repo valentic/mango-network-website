@@ -35,10 +35,6 @@ const MakeURL = (prefix, station, instrument, product, utcdate) => {
     return `${host}/${path}/${dpath}/${filename}`
 }
 
-const MakeDownloadURL = (station, instrument, product, utcdate) => {
-    return MakeURL('download', station, instrument, product, utcdate)
-}
-
 const MakeDataURL = (station, instrument, product, utcdate) => {
     return MakeURL('data', station, instrument, product, utcdate)
 }
@@ -99,13 +95,13 @@ const InstrumentDataView = () => {
         {
             label: 'Quicklook',
             data: data?.quicklook,
-            url: MakeDownloadURL(station, instrument, 'quicklook', utcdate),
+            url: MakeDataURL(station, instrument, 'quicklook', utcdate),
             exts: ['mp4', 'webm']
         },
         {
             label: 'Level-1',
             data: data?.level1,
-            url: MakeDownloadURL(station, instrument, 'level1', utcdate),
+            url: MakeDataURL(station, instrument, 'level1', utcdate),
             exts: ['hdf5']
         }
     ]
