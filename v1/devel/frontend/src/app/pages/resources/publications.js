@@ -97,7 +97,27 @@ const journal_papers = [
         journal: "Journal of Geophysical Research: Space Physics",
         pages: "129, e2024JA032485",
         doi: "https://doi.org/10.1029/2024JA032485"
+    },
+    {
+        key: "hong2026",
+        authors: "Hong, Y., Deng, Y., Sheng, C., Welling, D., & Waters,C.",
+        date: "2026",
+        title: "Impacts of neutral wind‐driven currents on geomagnetic disturbances and magnetospheric dynamics during the May 2024 storm.", 
+        journal: "Journal of Geophysical Research: Space Physics",
+        pages: "131, e2026JA035505",
+        doi: "https://doi.org/10.1029/2026JA035505"
+    },
+    {
+        key: "sergeeva2026",
+        authors: "M.A. Sergeeva, E. Rodríguez-Orozco, I.D. Orrala-Legorreta, C. Martinis, J.A. Gonzalez-Esparza, P. Villanueva, E. Andrade-Mascote, A. Melgarejo-Morales, V.J. Gatica-Acevedo, J. Castro-Chacon, A. Bhatt",
+        date: "2026",
+        title: "Ionospheric irregularity observations by an all-sky imager in Mexico",
+        journal: "Advances in Space Research",
+        pages: "",
+        doi: "https://doi.org/10.1016/j.asr.2026.08.104"
     }
+
+
 ]
 
 const JournalPapers = ({records}) => {
