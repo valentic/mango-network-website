@@ -2,7 +2,8 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps'
 
-import geoUrl from 'support/assets/states-10m.json'
+import US_STATES_URL from 'support/assets/states-10m.json'
+import WORLD_URL from 'support/assets/countries-110m.json'
 
 import {
     useMantineTheme,
@@ -12,6 +13,7 @@ import {
 const useStyles = createStyles((theme) => {
     return {
         marker: {
+            fontSize: "10px",
             cursor: 'pointer'
         }
     }
@@ -28,12 +30,16 @@ const StationMap = ({sites, active, setActive}) => {
     const markers = Object.values(sites).map(site => {
 
         const coord = [site.longitude, site.latitude]
-        const size = site.name === active ? 8 : 6
+        /*const size = site.name === active ? 8 : 6*/
+        const size = site.name === active ? 6 : 4 
 
         let fill=theme.colors.gray[5]
         let stroke = theme.colors.gray[8]
 
-        if (site.checked_on) {
+        if (site.status === 'pending') {
+            fill = theme.colors.gray[5]
+            stroke = theme.colors.gray[8]
+        } else if (site.checked_on) {
             const elapsed = (Date.now() - site.checked_on.getTime())/1000
             if (elapsed > hour) {
                 fill = theme.colors.red[6]
@@ -56,23 +62,29 @@ const StationMap = ({sites, active, setActive}) => {
                 onMouseLeave={() => setActive(undefined)}
                 className={classes.marker}
             >
-              <circle r={size} fill={fill} stroke={stroke}/>
+              <circle r={size} fill={fill} stroke={stroke} strokeWidth={0.75}/>
               { site.name === active? 
                 <circle r={40} stroke={stroke} strokeWidth={3} fill="none"/> 
                 : null 
               }
-              <text textAnchor="middle" fill="black" dy={25}> 
+              <text textAnchor="middle" fill="black" dy={15}> 
                 { site.name.toUpperCase() }
               </text>
             </Marker>
         )
     })
 
+          /*projection='geoAlbersUsa'*/
+
     return (
         <ComposableMap
-          projection='geoAlbersUsa'
+          projection='geoMercator'
+          projectionConfig={{
+            center: [-80, 10],
+            scale: 350,
+        }}
         >
-          <Geographies geography={geoUrl}>
+          <Geographies geography={WORLD_URL}>
             {({ geographies }) => 
               geographies.map((geo) => (
                 <Geography 
@@ -84,7 +96,22 @@ const StationMap = ({sites, active, setActive}) => {
               ))
             }
           </Geographies>
+
+          <Geographies geography={US_STATES_URL}>
+            {({ geographies }) => 
+              geographies.map((geo) => (
+                <Geography 
+                    key={geo.rsmKey} 
+                    geography={geo} 
+                    fill={theme.colors.gray[3]}
+                    stroke={theme.white}
+                />
+              ))
+            }
+          </Geographies>
+
           { markers } 
+
         </ComposableMap>
     )
 }

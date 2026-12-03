@@ -12,17 +12,25 @@ import requests
 bp = Blueprint('api',__name__,url_prefix='/api',template_folder='templates')
 api = Api(bp)
 
+project_fields = {
+    'id':       fields.Integer,
+    'name':     fields.String,
+    'label':    fields.String,
+    }
+
 station_fields = {
     'id':       fields.Integer,
     'name':     fields.String,
     'label':    fields.String,
-    'status':   fields.String
+    'status':   fields.String,
+    'project':  fields.String
     }
 
 camera_fields = {
     'id':          fields.Integer,
     'station':     fields.String,
-    'instrument':  fields.String
+    'instrument':  fields.String,
+    'label':       fields.String
 }
 
 processed_data_fields = {
@@ -78,6 +86,29 @@ def get_page(path):
     page = pages.get_or_404(path)
     return jsonify(dict(content=page))
 
+class HandleProjects(Resource):
+
+    @marshal_with(project_fields, envelope='projects')
+    def get(self):
+
+        query = (
+            db.session.query(model.Project)
+            .order_by(model.Project.name)
+            )
+
+        results = []
+
+        for project in query.all():
+            entry = dict(
+                id = project.id,
+                name = project.name,
+                label = project.label
+            )
+            results.append(entry)
+        
+        return results 
+
+
 class HandleActiveStations(Resource):
 
     @marshal_with(station_fields, envelope='stations')
@@ -104,21 +135,24 @@ class HandleStations(Resource):
         query = (
             db.session.query(
                 model.Station,
-                model.Status
+                model.Status,
+                model.Project
             )
             .join(model.Status)
+            .join(model.Project)
             .filter(model.Station.model_id==mcs.id)
             .order_by(model.Station.name)
             )
 
         results = []
 
-        for station, status in query.all():
+        for station, status, project in query.all():
             entry = dict(
                 id = station.id,
                 name = station.name,
                 label = station.label,
-                status = status.name
+                status = status.name,
+                project = project.name,
             )
             results.append(entry)
 
@@ -162,7 +196,8 @@ class HandleCameras(Resource):
             entry = dict(
                 id=stationinstrument.id,
                 station=station.name, 
-                instrument=instrument.name
+                instrument=instrument.name,
+                label=instrument.label
                 )
             results.append(entry)
 
@@ -262,6 +297,7 @@ class HandleStatisticsData(Resource):
         return [] 
 
 
+api.add_resource(HandleProjects,            '/projects')
 api.add_resource(HandleStations,            '/stations')
 api.add_resource(HandleProcessedData,       '/processed/<station_name>/<instrument_name>')
 api.add_resource(HandleFusionProducts,      '/fusion')

@@ -163,7 +163,6 @@ const InstrumentDataView = () => {
             label: 'Green Line Camera',
             color: 'green.4',    
             icon:  <IconVideo size={20} />,
-            disabled: !hasCamera('greenline'),
             panel: <MovieViewer url={url} />
         },
         {
@@ -171,10 +170,17 @@ const InstrumentDataView = () => {
             label: 'Red Line Camera',
             color: 'red.4',    
             icon:  <IconVideo size={20} />,
-            disabled: !hasCamera('redline'),
+            panel: <MovieViewer url={url} />
+        },
+        {
+            value: 'ohline',   
+            label: 'OH Line Camera',
+            color: 'violet.4',    
+            icon:  <IconVideo size={20} />,
             panel: <MovieViewer url={url} />
         }
-    ]
+
+    ].filter((tab) => hasCamera(tab.value))
 
     return (
         <DataView

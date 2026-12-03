@@ -9,6 +9,11 @@ const axios_api = axios.create({
     baseURL:    BASEURL,
     })
 
+const getProjects = async () => {
+    const response = await axios_api.get('/projects')
+    return response.data
+}
+
 const getStations = async () => {
     const response = await axios_api.get('/stations')
     return response.data
@@ -83,6 +88,7 @@ const getStatisticsData = async (product) => {
 
 
 export const apiService = {
+    getProjects,
     getStations,
     getCameras,
     getProcessedData,

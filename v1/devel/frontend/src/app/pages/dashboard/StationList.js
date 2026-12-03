@@ -61,6 +61,8 @@ const Heartbeat = ({jsdate, status}) => {
 
     if (status === 'retired') {
         msg = 'Retired'
+    } else if (status === 'pending') {
+        msg = 'Pending'
     } else if (print.not_set(jsdate)) {
         msg = 'Unknown'
     } else {
@@ -113,6 +115,11 @@ const StationList = () => {
                 queryFn: apiService.getCameras, 
                 refetchInterval: refetchInterval
             },
+            { 
+                queryKey: ['projects'], 
+                queryFn: apiService.getProjects,
+                refetchInterval: refetchInterval
+            }
         ]
     })
 
@@ -133,6 +140,7 @@ const StationList = () => {
 
     const stations = results[0].data.stations
     const cameras = results[2].data.cameras
+    const projects = results[3].data.projects
     const retirednodes = RetiredStations.reduce((a,v) => ({...a, [v.name]: v}), {})
 
     const stationnodes = results[1].data.meshnodes.filter(
@@ -159,7 +167,7 @@ const StationList = () => {
                               align="right"
                               color="gray.7"
                         >
-                          {print.capitalize(camera.instrument)}&nbsp;camera
+                          {camera.label}
                         </Text>
                     )
 

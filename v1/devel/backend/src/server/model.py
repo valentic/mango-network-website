@@ -214,6 +214,12 @@ class BlacklistToken(db.Model):
 
 db.reflect()
 
+class Project(db.Model):
+    __tablename__ = 'project'
+    __bind_key__ = 'mango'
+    __table_args__ = {'autoload': True, 'autoload_with': db.engine }
+    pass
+
 class Station(db.Model):
     __tablename__ = 'station'
     __bind_key__ = 'mango'
