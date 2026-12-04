@@ -10,6 +10,14 @@ import {
     createStyles
 } from '@mantine/core'
 
+const STATUS_LEGEND = [
+    { label: 'Active (< 10m)', fill: 'green.6', stroke: 'green.9' },
+    { label: 'Delayed (10m–1h)', fill: 'yellow.6', stroke: 'yellow.9' },
+    { label: 'Offline (> 1h)', fill: 'red.6', stroke: 'red.9' },
+    { label: 'Pending', fill: 'blue.5', stroke: 'blue.8' },
+    { label: 'Retired', fill: 'gray.5', stroke: 'gray.8' },
+]
+
 const useStyles = createStyles((theme) => {
     return {
         marker: {
@@ -49,9 +57,12 @@ const StationMap = ({
         let fill=theme.colors.gray[5]
         let stroke = theme.colors.gray[8]
 
-        if (site.status === 'pending') {
+        if (site.status === 'retired') {
             fill = theme.colors.gray[5]
             stroke = theme.colors.gray[8]
+        } else if (site.status === 'pending') {
+            fill = theme.colors.blue[5]
+            stroke = theme.colors.blue[8]
         } else if (site.checked_on) {
             const elapsed = (Date.now() - site.checked_on.getTime())/1000
             if (elapsed > hour) {
@@ -131,4 +142,4 @@ const StationMap = ({
     )
 }
 
-export { StationMap }
+export { StationMap, STATUS_LEGEND }

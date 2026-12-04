@@ -78,7 +78,7 @@ const StationMap = ({sites, cameras, active, setActive}) => {
 
     return (
         <ComposableMap
-          projection='geoAlbersUsa'
+          projection='geoAlbers'
         >
           <Geographies geography={geoUrl}>
             {({ geographies }) => 

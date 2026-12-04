@@ -2,7 +2,7 @@ import React from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { apiService } from 'services'
-import { StationMap } from './StationMap'
+import { StationMap, STATUS_LEGEND } from './StationMap'
 import { print } from 'support/helpers'
 import { RetiredStations } from 'support/assets/retiredstations'
 
@@ -10,31 +10,37 @@ import {
     Box,
     Container,
     createStyles,
+    Group,
     LoadingOverlay,
     Paper,
-    Tabs,
     Table,
+    Tabs,
     Text,
     Title,
 } from '@mantine/core'
 
 const MAP_CONFIG = {
     conus: {
-        center: [-98, 39],
-        scale: 700,
+        //center: [-98, 39],
+        //scale: 700,
+        center: [0,40],
+        scale: 1000,
         showStates: true,
+        projection: 'geoAlbers',
     },
     south_america: {
         center: [-65, -25],
         scale: 550,
         showStates: false,
+        projection: 'geoMercator',
     },
 }
 
 const DEFAULT_MAP_CONFIG = {
     center: [-80, 10],
     scale: 350,
-    showStates: false
+    showStates: false,
+    projection: 'geoMercator',
 }
 
 const useStyles = createStyles((theme) => {
@@ -173,12 +179,15 @@ const StationList = () => {
         (a,v) => ({...a, [v.name]: v}),
         retirednodes)
 
-    const getProjectSites = (projectName) => {
+    const getRegionSites = (projectName) => {
         return stations
             .filter(station => station.project === projectName)
             .reduce((acc, station) => {
                 if (meshnodes[station.name]) {
-                    acc[station.name] = meshnodes[station.name]
+                    acc[station.name] = {
+                        ...meshnodes[station.name],
+                        status: station.status,
+                    }
                 }
                 return acc
             }, {})
@@ -192,7 +201,7 @@ const StationList = () => {
 
     const projectPanels = projects.map((project) => {
         const config = MAP_CONFIG[project.name] || DEFAULT_MAP_CONFIG
-        const projectSites = getProjectSites(project.name)
+        const projectSites = getRegionSites(project.name)
 
         return (
             <Tabs.Panel key={project.name} value={project.name}> 
@@ -201,6 +210,7 @@ const StationList = () => {
                     active={hoverStation}
                     setActive={setHoverStation}
                     showStates={config.showStates}
+                    projection={config.projection}
                     center={config.center}
                     scale={config.scale}
                 />
@@ -281,6 +291,25 @@ const StationList = () => {
               <Tabs.List position="center" mb="xs">
                 {projectTabs}
               </Tabs.List>
+              <Group position="center" spacing="md" mb="xs">
+                {STATUS_LEGEND.map((item) => (
+                  <Group key={item.label} spacing={6} noWrap>
+                    <Box
+                      sx={(theme) => ({
+                        width: 10,
+                        height: 10,
+                        borderRadius: '50%',
+                        backgroundColor: theme.fn.themeColor(item.fill),
+                        border: `1px solid ${theme.fn.themeColor(item.stroke)}`,
+                        flexShrink: 0,
+                      })}
+                    />
+                    <Text size="xs" color="gray.7">
+                      {item.label}
+                    </Text>
+                  </Group>
+                ))}
+              </Group>
               {projectPanels}
             </Tabs>
           </Box>
