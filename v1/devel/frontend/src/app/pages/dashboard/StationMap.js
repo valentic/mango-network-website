@@ -13,13 +13,27 @@ import {
 const useStyles = createStyles((theme) => {
     return {
         marker: {
-            fontSize: "10px",
+            fontSize: "12px",
             cursor: 'pointer'
+        },
+        geography: {
+            outline: 'none',
+            '&:focus': {
+                outline: 'none'
+            }
         }
     }
 })
 
-const StationMap = ({sites, active, setActive}) => {
+const StationMap = ({
+    sites, 
+    active, 
+    setActive,
+    projection = 'geoMercator',
+    showStates = false,
+    center = [-98, 39],
+    scale = 700
+}) => {
 
     const theme = useMantineTheme()
     const navigate = useNavigate()
@@ -30,8 +44,7 @@ const StationMap = ({sites, active, setActive}) => {
     const markers = Object.values(sites).map(site => {
 
         const coord = [site.longitude, site.latitude]
-        /*const size = site.name === active ? 8 : 6*/
-        const size = site.name === active ? 6 : 4 
+        const size = site.name === active ? 8 : 6
 
         let fill=theme.colors.gray[5]
         let stroke = theme.colors.gray[8]
@@ -62,32 +75,31 @@ const StationMap = ({sites, active, setActive}) => {
                 onMouseLeave={() => setActive(undefined)}
                 className={classes.marker}
             >
-              <circle r={size} fill={fill} stroke={stroke} strokeWidth={0.75}/>
+              <circle r={size} fill={fill} stroke={stroke} strokeWidth={1}/>
               { site.name === active? 
                 <circle r={40} stroke={stroke} strokeWidth={3} fill="none"/> 
                 : null 
               }
-              <text textAnchor="middle" fill="black" dy={15}> 
+              <text textAnchor="middle" fill="black" dy={25}> 
                 { site.name.toUpperCase() }
               </text>
             </Marker>
         )
     })
 
-          /*projection='geoAlbersUsa'*/
-
     return (
         <ComposableMap
-          projection='geoMercator'
+          projection={projection}
           projectionConfig={{
-            center: [-80, 10],
-            scale: 350,
+            center,
+            scale,
         }}
         >
           <Geographies geography={WORLD_URL}>
             {({ geographies }) => 
               geographies.map((geo) => (
                 <Geography 
+                    className={classes.geography}
                     key={geo.rsmKey} 
                     geography={geo} 
                     fill={theme.colors.gray[3]}
@@ -97,20 +109,23 @@ const StationMap = ({sites, active, setActive}) => {
             }
           </Geographies>
 
-          <Geographies geography={US_STATES_URL}>
-            {({ geographies }) => 
-              geographies.map((geo) => (
-                <Geography 
+          {showStates && (
+            <Geographies geography={US_STATES_URL}>
+              {({ geographies }) => 
+                geographies.map((geo) => (
+                  <Geography 
+                    className={classes.geography}
                     key={geo.rsmKey} 
                     geography={geo} 
                     fill={theme.colors.gray[3]}
                     stroke={theme.white}
-                />
-              ))
-            }
-          </Geographies>
+                  />
+                ))
+              }
+            </Geographies>
+        )}
 
-          { markers } 
+        { markers } 
 
         </ComposableMap>
     )

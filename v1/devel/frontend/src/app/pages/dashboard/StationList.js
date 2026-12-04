@@ -12,10 +12,30 @@ import {
     createStyles,
     LoadingOverlay,
     Paper,
+    Tabs,
     Table,
     Text,
     Title,
 } from '@mantine/core'
+
+const MAP_CONFIG = {
+    conus: {
+        center: [-98, 39],
+        scale: 700,
+        showStates: true,
+    },
+    south_america: {
+        center: [-65, -25],
+        scale: 550,
+        showStates: false,
+    },
+}
+
+const DEFAULT_MAP_CONFIG = {
+    center: [-80, 10],
+    scale: 350,
+    showStates: false
+}
 
 const useStyles = createStyles((theme) => {
 
@@ -95,6 +115,7 @@ const StationList = () => {
     const navigate = useNavigate()
     const { classes } = useStyles()
     const [ hoverStation, setHoverStation ] = React.useState(undefined)
+    const [ regionTab, setRegionTab ] = React.useState(null)
 
     const refetchInterval = 60*1000     // 60 seconds
 
@@ -141,6 +162,7 @@ const StationList = () => {
     const stations = results[0].data.stations
     const cameras = results[2].data.cameras
     const projects = results[3].data.projects
+    const activeTab = regionTab || projects[0]?.name
     const retirednodes = RetiredStations.reduce((a,v) => ({...a, [v.name]: v}), {})
 
     const stationnodes = results[1].data.meshnodes.filter(
@@ -150,6 +172,41 @@ const StationList = () => {
     const meshnodes = stationnodes.reduce(
         (a,v) => ({...a, [v.name]: v}),
         retirednodes)
+
+    const getProjectSites = (projectName) => {
+        return stations
+            .filter(station => station.project === projectName)
+            .reduce((acc, station) => {
+                if (meshnodes[station.name]) {
+                    acc[station.name] = meshnodes[station.name]
+                }
+                return acc
+            }, {})
+    }
+
+    const projectTabs = projects.map((project) => (
+        <Tabs.Tab key={project.id} value={project.name}>
+            {project.label}
+        </Tabs.Tab>
+    ))
+
+    const projectPanels = projects.map((project) => {
+        const config = MAP_CONFIG[project.name] || DEFAULT_MAP_CONFIG
+        const projectSites = getProjectSites(project.name)
+
+        return (
+            <Tabs.Panel key={project.name} value={project.name}> 
+                <StationMap 
+                    sites={projectSites} 
+                    active={hoverStation}
+                    setActive={setHoverStation}
+                    showStates={config.showStates}
+                    center={config.center}
+                    scale={config.scale}
+                />
+            </Tabs.Panel>
+        )
+    })
 
     const rows = stations.map((station) => {
 
@@ -174,7 +231,10 @@ const StationList = () => {
         return (
             <tr key={station.id} 
                 onClick={showDetails} 
-                onMouseEnter={() => setHoverStation(station.name)}
+                onMouseEnter={() => {
+                    setHoverStation(station.name)
+                    if (station.project) setRegionTab(station.project)
+                }}
                 onMouseLeave={() => setHoverStation(undefined)}
                 className={classes.row}
             >
@@ -217,11 +277,12 @@ const StationList = () => {
           </Paper>
           
           <Box className={classes.map}>
-            <StationMap 
-              sites={meshnodes} 
-              active={hoverStation}
-              setActive={setHoverStation}
-            />
+            <Tabs value={activeTab} onTabChange={setRegionTab} variant="pills">
+              <Tabs.List position="center" mb="xs">
+                {projectTabs}
+              </Tabs.List>
+              {projectPanels}
+            </Tabs>
           </Box>
 
           <Outlet />
